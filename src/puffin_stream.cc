@@ -135,12 +135,18 @@ PuffinStream::PuffinStream(UniqueStreamPtr stream,
   for (const auto& puff : puffs) {
     max_puff_length = std::max(max_puff_length, puff.length);
   }
+  // Security check, as we use unit64_t max_puff_length as size_t.
+  // on 32 bit platform, size_t is 32bit, so all allocation function
+  // expects 32 bit argument. If we pass a 64bit value to allocation
+  // function, it's a truncation.
+  CHECK_LE(max_puff_length, std::numeric_limits<size_t>::max() - 1);
   puff_buffer_.reset(new Buffer(max_puff_length + 1));
 
   uint64_t max_deflate_length = 0;
   for (const auto& deflate : deflates) {
     max_deflate_length = std::max(max_deflate_length, deflate.length * 8);
   }
+  CHECK_LE(max_deflate_length, std::numeric_limits<size_t>::max() - 2);
   deflate_buffer_.reset(new Buffer(max_deflate_length + 2));
 }
 

@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <limits>
 #include <numeric>
 #include <set>
 #include <string>
@@ -139,6 +140,7 @@ bool FindDeflateSubBlocks(const UniqueStreamPtr& src,
   for (const auto& deflate : deflates) {
     TEST_AND_RETURN_FALSE(src->Seek(deflate.offset));
     // Read from src into deflate_buffer.
+    TEST_AND_RETURN_FALSE(deflate.length <= std::numeric_limits<size_t>::max());
     deflate_buffer.resize(deflate.length);
     TEST_AND_RETURN_FALSE(src->Read(deflate_buffer.data(), deflate.length));
 
@@ -168,6 +170,7 @@ bool LocateDeflatesInZlibBlocks(const string& file_path,
 
   Buffer buffer;
   for (const auto& zlib : zlibs) {
+    TEST_AND_RETURN_FALSE(zlib.length <= std::numeric_limits<size_t>::max());
     buffer.resize(zlib.length);
     TEST_AND_RETURN_FALSE(src->Seek(zlib.offset));
     TEST_AND_RETURN_FALSE(src->Read(buffer.data(), buffer.size()));
@@ -357,6 +360,7 @@ bool FindPuffLocations(const UniqueStreamPtr& src,
     // Read from src into deflate_buffer.
     auto start_byte = deflate->offset / 8;
     auto end_byte = (deflate->offset + deflate->length + 7) / 8;
+    TEST_AND_RETURN_FALSE(end_byte - start_byte <= std::numeric_limits<size_t>::max());
     deflate_buffer.resize(end_byte - start_byte);
     TEST_AND_RETURN_FALSE(src->Seek(start_byte));
     TEST_AND_RETURN_FALSE(

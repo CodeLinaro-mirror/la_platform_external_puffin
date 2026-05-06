@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <limits>
 #include <utility>
 
 #include "puffin/src/include/puffin/common.h"
@@ -62,6 +63,7 @@ bool MemoryStream::Write(const void* buffer, size_t length) {
   // TODO(ahassani): Add a maximum size limit to prevent malicious attacks.
   TEST_AND_RETURN_FALSE(open_);
   TEST_AND_RETURN_FALSE(write_memory_ != nullptr);
+  TEST_AND_RETURN_FALSE(offset_ + length <= std::numeric_limits<size_t>::max());
   if (offset_ + length > write_memory_->size()) {
     write_memory_->resize(offset_ + length);
   }
