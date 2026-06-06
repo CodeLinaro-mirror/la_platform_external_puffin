@@ -8,6 +8,7 @@
 #include <inttypes.h>
 #include <unistd.h>
 
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -123,6 +124,7 @@ bool PuffDiff(UniqueStreamPtr src,
         TEST_AND_RETURN_FALSE(stream->Seek(0));
         auto src_puffin_stream = PuffinStream::CreateForPuff(
             std::move(stream), puffer, puff_size, deflates, *puffs);
+        TEST_AND_RETURN_FALSE(puff_size <= std::numeric_limits<size_t>::max());
         puff_buffer->resize(puff_size);
         TEST_AND_RETURN_FALSE(
             src_puffin_stream->Read(puff_buffer->data(), puff_buffer->size()));
