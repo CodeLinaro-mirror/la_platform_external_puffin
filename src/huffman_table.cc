@@ -294,6 +294,10 @@ bool HuffmanTable::BuildDynamicHuffmanTable(BitReaderInterface* br,
   lit_len_lens_.clear();
   lit_len_lens_.insert(lit_len_lens_.begin(), tmp_lens_.begin(),
                        tmp_lens_.begin() + num_lit_len);
+  // Symbol 256 is the End of Block (EOB) marker (RFC 1951). Every deflate block
+  // must contain an EOB symbol, so it must be present and have a non-zero code
+  // length (a length of 0 means the symbol is omitted from the Huffman tree).
+  TEST_AND_RETURN_FALSE(lit_len_lens_.size() > 256 && lit_len_lens_[256] > 0);
 
   distance_lens_.clear();
   distance_lens_.insert(distance_lens_.begin(), tmp_lens_.begin() + num_lit_len,

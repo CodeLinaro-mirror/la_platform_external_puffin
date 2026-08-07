@@ -636,4 +636,21 @@ TEST_F(PuffinTest, PuffHuffDeflateBinTest) {
   ASSERT_EQ(deflate_buffer, out_deflate_buffer);
 }
 
+TEST_F(PuffinTest, DynamicHuffmanTableMissingEndOfBlockTest) {
+  // A dynamic Huffman table deflate stream where EndOfBlock (symbol 256) has
+  // length 0. Symbol 4 has length 1. Without the fix, Puffin enters an infinite
+  // loop. With the fix, it immediately returns false.
+  const Buffer deflate_buffer = {0x05, 0x20, 0x00, 0x24, 0x10, 0x00, 0x00, 0x00,
+                                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                                 0x00, 0x00, 0x00, 0x00, 0x02};
+
+  BufferBitReader bit_reader(deflate_buffer.data(), deflate_buffer.size());
+  BufferPuffWriter puff_writer(nullptr, 0);
+  vector<BitExtent> deflates;
+
+  ASSERT_FALSE(puffer_.PuffDeflate(&bit_reader, &puff_writer, &deflates));
+}
+
 }  // namespace puffin
